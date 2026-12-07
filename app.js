@@ -21,6 +21,28 @@ const store = {
 const KEYS = { user: "ng_user", wish: "ng_wish", like: "ng_like", qna: "ng_qna" };
 
 /* ---------- 공통 유틸 ---------- */
+// 개인정보 최소 저장: 휴대폰·이메일은 가려서만 남김
+const maskPhone = v => { const d = String(v || "").replace(/\D/g, ""); return d.length >= 10 ? d.slice(0, 3) + "-****-" + d.slice(-4) : ""; };
+const maskEmail = v => { const [id, dom] = String(v || "").split("@"); return dom ? id.slice(0, 2) + "*".repeat(Math.max(1, id.length - 2)) + "@" + dom : ""; };
+// 예전 버전이 저장한 휴대폰·문의 연락처·평문 비밀번호를 지우고, 예약자 정보는 가려서 다시 저장
+(function scrubStorage() {
+  try {
+    const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+    const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const u = get("ng_user");
+    if (u && "phone" in u) { delete u.phone; put("ng_user", u); }
+    const us = get("ng_users");
+    if (Array.isArray(us) && us.some(x => "phone" in x || /^plain:/.test(x.pw || ""))) {
+      us.forEach(x => { delete x.phone; if (/^plain:/.test(x.pw || "")) x.pw = ""; }); put("ng_users", us);
+    }
+    const os = get("ng_orders");
+    if (Array.isArray(os) && os.some(o => /\d{4}$/.test(o.phone || "") && !/\*/.test(o.phone) || (o.email && !/\*/.test(o.email)))) {
+      os.forEach(o => { if (o.phone && !/\*/.test(o.phone)) o.phone = maskPhone(o.phone); if (o.email && !/\*/.test(o.email)) o.email = maskEmail(o.email); }); put("ng_orders", os);
+    }
+    const qs = get("ng_qna");
+    if (Array.isArray(qs) && qs.some(q => "contact" in q)) { qs.forEach(q => delete q.contact); put("ng_qna", qs); }
+  } catch (e) {}
+})();
 const won = n => n.toLocaleString("ko-KR") + "원";
 const isIndex = () => /(^|\/)(index\.html)?$/.test(location.pathname);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

@@ -218,7 +218,7 @@ $("d-review-list").innerHTML = revs.length ? revs.slice(0, 4).map(r => `<div cla
   <div class="flex items-center justify-between text-label-sm font-label-sm"><span class="flex items-center gap-2"><b class="text-on-surface">${esc(r.user)} 님</b><span class="px-1.5 py-0.5 rounded bg-surface-container text-primary">#${withLabel(r.with)}</span>${r.verified ? '<span class="text-[#3A7A5E] flex items-center gap-0.5"><span class="icon text-[13px]">verified</span>실제 예약</span>' : ""}</span><span class="text-outline">${r.date}</span></div>
   <div class="flex text-primary my-1">${"★".repeat(Math.round(r.rating))}<span class="text-outline-variant">${"★".repeat(5 - Math.round(r.rating))}</span></div>
   <p class="text-body-sm text-on-surface-variant">${esc(r.text)}</p>
-  ${r.photos.length ? `<div class="flex gap-2 mt-2">${r.photos.map(u => `<img src="${u}" alt="후기 사진" class="w-20 h-20 rounded-lg object-cover" loading="lazy" onerror="this.remove()">`).join("")}</div>` : ""}</div>`).join("")
+  ${r.photos.length ? `<div class="flex gap-2 mt-2">${r.photos.filter(safeSrc).map(u => `<img src="${u}" alt="후기 사진" class="w-20 h-20 rounded-lg object-cover" loading="lazy" onerror="this.remove()">`).join("")}</div>` : ""}</div>`).join("")
   : '<p class="text-body-sm text-outline py-6 text-center">아직 작성된 후기가 없어요. 첫 후기를 남겨 주세요!</p>';
 
 $("d-more").href = `${TYPES[P.type].page}?cat=${encodeURIComponent(P.category)}`;

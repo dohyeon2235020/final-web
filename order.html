@@ -292,7 +292,7 @@ if (!P) {
 
   // 예약자 정보: 로그인했으면 채움
   const U = store.get(KEYS.user, null);
-  if (U) { $("ordererName").value = U.name || ""; $("ordererPhone").value = U.phone || ""; $("ordererEmail").value = U.email || ""; }
+  if (U) { $("ordererName").value = U.name || ""; $("ordererEmail").value = U.email || ""; }
 
   // 결제 수단 선택 모양
   const radios = document.querySelectorAll('input[name="payment_method"]');
@@ -318,7 +318,7 @@ if (!P) {
     const payLabel = document.querySelector('input[name="payment_method"]:checked').closest("label").querySelector(".text-label-md").textContent.trim();
     setTimeout(() => {
       const o = { no: newOrderNo(), id: P.id, date: D.date, time: D.time, people: D.people, option: D.option, with: D.with, ...C,
-        pay: payLabel, name, phone, email, request: $("specialRequest").value.trim(), status: "결제완료", createdAt: new Date().toISOString() };
+        pay: payLabel, name, phone: maskPhone(phone), email: maskEmail(email), request: $("specialRequest").value.trim(), status: "결제완료", createdAt: new Date().toISOString() };
       const list = getOrders(); list.unshift(o); saveOrders(list);
       try { localStorage.removeItem(PKEYS.draft); } catch (e) {}
       location.href = "complete.html?no=" + encodeURIComponent(o.no);

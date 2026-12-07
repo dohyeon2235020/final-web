@@ -187,6 +187,7 @@
                 인증번호 발송
               </button>
 </div>
+<p class="text-body-sm font-body-sm text-outline">휴대폰 번호는 형식만 확인하고 저장하지 않아요.</p>
 <!-- Dynamic verification input slot -->
 <div class="hidden flex gap-2 mt-1" id="auth-code-container">
 <input class="flex-1 bg-surface-container-low text-on-surface rounded-lg px-4 py-2.5 font-body-md text-body-md focus:bg-surface-container-lowest focus:outline-none" id="auth-code-input" maxlength="6" placeholder="인증번호 6자리 입력" type="text">
@@ -428,9 +429,10 @@ $("signup-form").addEventListener("submit", async e => {
   if (phone && !/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)) return fail("휴대폰 번호 형식을 확인해 주세요.", $("user-phone"));
   if (!J.with.length) return fail("주로 함께하는 동행을 하나 이상 골라 주세요.", document.querySelector(".companion-card"));
   msg.classList.add("hidden");
-  const u = { name, email, pw: await hashPw(pw), phone, with: J.with, interests: J.crafts, marketing: $("term-marketing").checked, joined: todayStr() };
+  let pwRec; try { pwRec = await makePw(pw); } catch (e) { return fail("보안 연결(https) 주소에서만 가입할 수 있어요. 사이트 주소로 접속해 주세요."); }
+  const u = { name, email, pw: pwRec, with: J.with, interests: J.crafts, marketing: $("term-marketing").checked, joined: todayStr() };   // 휴대폰 번호는 저장하지 않음
   const list = users(); list.push(u); store.set(PKEYS.users, list);
-  store.set(KEYS.user, { name, email, phone, with: J.with, interests: J.crafts });
+  store.set(KEYS.user, { name, email, with: J.with, interests: J.crafts });
   $("join-step2").className = $("join-step1").className.replace("text-primary font-bold", "text-primary font-bold");
   $("signup-form").innerHTML = `<div class="text-center py-space-lg">
     <div class="w-16 h-16 mx-auto rounded-full bg-secondary-fixed flex items-center justify-center text-primary"><span class="icon fill text-[36px]">check_circle</span></div>

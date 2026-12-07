@@ -237,8 +237,10 @@ $("loginForm").addEventListener("submit", async e => {
   const fail = t => { msg.textContent = t; msg.className = "text-body-sm font-body-sm text-error bg-error-container/40 rounded-lg p-2.5"; };
   if (!email || !pw) return fail("아이디(이메일)와 비밀번호를 입력해 주세요.");
   const u = store.get(PKEYS.users, []).find(x => x.email === email);
-  if (!u || u.pw !== await hashPw(pw)) return fail("아이디 또는 비밀번호가 맞지 않아요. 처음이라면 회원가입을 하거나 데모 계정을 눌러 주세요.");
-  store.set(KEYS.user, { name: u.name, email: u.email, phone: u.phone, with: u.with, interests: u.interests });
+  let ok = false; try { ok = await checkPw(u, pw); } catch (e) { return fail("보안 연결(https) 주소에서만 로그인할 수 있어요."); }
+  if (ok === "upgraded") { const list = store.get(PKEYS.users, []); const i = list.findIndex(x => x.email === u.email); if (i >= 0) { list[i] = u; store.set(PKEYS.users, list); } }
+  if (!ok) return fail("아이디 또는 비밀번호가 맞지 않아요. 처음이라면 회원가입을 하거나 데모 계정을 눌러 주세요.");
+  store.set(KEYS.user, { name: u.name, email: u.email, with: u.with, interests: u.interests });
   toast(`${u.name}님, 반가워요!`);
   setTimeout(go, 400);
 });

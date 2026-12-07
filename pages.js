@@ -493,13 +493,28 @@ const getMyReviews = () => store.get(PKEYS.reviews, []);
 const allReviews = () => getMyReviews().concat(sampleReviews()).sort((a, b) => b.date.localeCompare(a.date));
 
 /* ---------- 회원 · 데모 계정 ---------- */
-async function hashPw(pw) {
-  try {
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("nugurang:" + pw));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-  } catch (e) { return "plain:" + pw; }
+// 비밀번호는 원문을 저장하지 않고, 회원마다 다른 솔트를 넣은 PBKDF2(SHA-256, 10만 회) 값만 저장
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+const unhex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+const PW_ITER = 100000;
+async function pbkdf2(pw, saltHex, iter) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: unhex(saltHex), iterations: iter }, key, 256));
 }
-const DEMO_USER = { name: "김서연", email: "demo@nugurang.kr", phone: "010-0000-0000", with: ["date", "friend"], interests: ["향수·캔들", "도자기"], demo: true };
+async function makePw(pw) {   // 보안 연결(https·localhost)이 아니면 crypto.subtle이 없어 오류 → 가입을 막음
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  return { salt, iter: PW_ITER, hash: await pbkdf2(pw, salt, PW_ITER) };
+}
+async function legacySha(pw) { return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("nugurang:" + pw))); }
+async function checkPw(u, pw) {   // 예전 SHA-256 형식이면 맞을 때 새 형식으로 바꿔 저장
+  if (!u || !u.pw) return false;
+  if (typeof u.pw === "object") return (await pbkdf2(pw, u.pw.salt, u.pw.iter)) === u.pw.hash;
+  if (u.pw === await legacySha(pw)) { u.pw = await makePw(pw); return "upgraded"; }
+  return false;
+}
+// 후기 사진 주소는 우리 사이트가 만든 data:image 또는 허용된 주소만 그림
+const safeSrc = u => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || "") || /^(images\/[\w.-]+|https:\/\/api\.openverse\.org\/[\w/.-]+)$/.test(u || "") ? u : "";
+const DEMO_USER = { name: "김서연", email: "demo@nugurang.kr", with: ["date", "friend"], interests: ["향수·캔들", "도자기"], demo: true };
 function seedDemo() {
   store.set(KEYS.user, DEMO_USER);
   const orders = getOrders().filter(o => !o.demo);
@@ -507,7 +522,7 @@ function seedDemo() {
   const mk = (id, days, time, people, opt, w, extra) => {
     const p = byId(id); const c = calcPrice(p, people, opt);
     return Object.assign({ no: `NG-DEMO-${id}`, id, date: add(days), time, people, option: opt, with: w, ...c,
-      pay: "카카오페이", name: DEMO_USER.name, phone: DEMO_USER.phone, email: DEMO_USER.email, request: "", status: "결제완료", createdAt: add(days - 7), demo: true }, extra || {});
+      pay: "카카오페이", name: DEMO_USER.name, phone: maskPhone("010-0000-0000"), email: maskEmail(DEMO_USER.email), request: "", status: "결제완료", createdAt: add(days - 7), demo: true }, extra || {});
   };
   orders.unshift(
     mk("ws-002", 5, "14:00", 2, true, "date", { request: "1주년 기념 데이트로 방문합니다." }),

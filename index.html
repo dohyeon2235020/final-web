@@ -166,7 +166,7 @@
                 </div>
                 <div class="field">
                   <label for="qna-contact">연락처 / 이메일</label>
-                  <input id="qna-contact" name="contact" type="text" placeholder="답변 받으실 이메일 또는 휴대폰 번호">
+                  <input id="qna-contact" name="contact" type="text" placeholder="답변 받으실 이메일 또는 휴대폰 번호 (저장하지 않아요)">
                 </div>
               </div>
               <div class="form-grid">
@@ -307,7 +307,7 @@
         if (!f[name].value.trim()) { f[name].focus(); msg.textContent = "빈 칸을 채워 주세요."; msg.style.background = "var(--strict-bg)"; msg.style.color = "var(--strict)"; msg.classList.add("show"); return; }
       }
       const list = store.get(KEYS.qna, []);
-      list.push({ id: Date.now(), type: f.type.value, contact: f.contact.value.trim(), title: f.title.value.trim(), body: f.body.value.trim(), date: new Date().toLocaleDateString("ko-KR") });
+      list.push({ id: Date.now(), type: f.type.value, title: f.title.value.trim(), body: f.body.value.trim(), date: new Date().toLocaleDateString("ko-KR") });
       store.set(KEYS.qna, list);
       f.reset(); renderQna();
       msg.textContent = "문의가 접수되었습니다. 내 문의 목록에서 확인할 수 있어요.";

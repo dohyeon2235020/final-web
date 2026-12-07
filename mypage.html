@@ -229,7 +229,7 @@ if (!U) {
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
         <label class="block"><span class="block text-label-md font-label-md mb-1">이름</span><input name="name" value="${esc(U.name || "")}" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3.5 py-2.5"></label>
         <label class="block"><span class="block text-label-md font-label-md mb-1">아이디 (이메일)</span><input value="${esc(U.email || "")}" disabled class="w-full bg-surface-container border border-outline-variant rounded-lg px-3.5 py-2.5 text-outline"></label>
-        <label class="block"><span class="block text-label-md font-label-md mb-1">휴대폰 번호</span><input name="phone" value="${esc(U.phone || "")}" placeholder="010-1234-5678" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-3.5 py-2.5"></label>
+        <div class="block"><span class="block text-label-md font-label-md mb-1">휴대폰 번호</span><p class="px-3.5 py-2.5 rounded-lg bg-surface-container text-body-sm text-outline">개인정보 보호를 위해 저장하지 않아요. 예약할 때만 입력해요.</p></div>
       </div>
       <fieldset><legend class="text-label-md font-label-md mb-2">주로 함께하는 동행 (여러 개 선택)</legend><div class="flex flex-wrap gap-2">${Object.keys(COMPANIONS).map(w => `<label class="cursor-pointer"><input type="checkbox" name="with" value="${w}" class="peer sr-only" ${U.with && U.with.includes(w) ? "checked" : ""}><span class="h-9 px-3.5 rounded-full border border-outline-variant flex items-center gap-1.5 text-label-md font-label-md peer-checked:bg-primary-container peer-checked:text-white peer-checked:border-primary-container"><span class="icon text-[16px]">${WITH_UI[w].icon}</span>${withLabel(w)}</span></label>`).join("")}</div></fieldset>
       <fieldset><legend class="text-label-md font-label-md mb-2">관심 분야</legend><div class="flex flex-wrap gap-2">${cats.map(c => `<label class="cursor-pointer"><input type="checkbox" name="interests" value="${c}" class="peer sr-only" ${U.interests && U.interests.includes(c) ? "checked" : ""}><span class="px-3 py-1.5 rounded-full border border-outline-variant text-body-sm peer-checked:bg-primary-fixed peer-checked:border-primary">#${c}</span></label>`).join("")}</div></fieldset>
@@ -243,12 +243,12 @@ if (!U) {
     const f = $("info-form");
     if (f) f.addEventListener("submit", e => {
       e.preventDefault();
-      U.name = f.name.value.trim() || U.name; U.phone = f.phone.value.trim();
+      U.name = f.name.value.trim() || U.name;
       U.with = [...f.querySelectorAll('[name="with"]:checked')].map(i => i.value);
       U.interests = [...f.querySelectorAll('[name="interests"]:checked')].map(i => i.value);
       store.set(KEYS.user, U);
       const users = store.get(PKEYS.users, []); const me = users.find(x => x.email === U.email);
-      if (me) { Object.assign(me, { name: U.name, phone: U.phone, with: U.with, interests: U.interests }); store.set(PKEYS.users, users); }
+      if (me) { Object.assign(me, { name: U.name, with: U.with, interests: U.interests }); store.set(PKEYS.users, users); }
       toast("회원정보를 저장했어요."); render(); renderHeader(); renderTuner();
     });
   }
