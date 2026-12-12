@@ -46,24 +46,16 @@ document.addEventListener("click", e => {
 }, true);
 
 /* ---------- 사진 ---------- */
-// images/ 사진이 있는 상품(처음 9개)은 저장소 사진을 먼저, 나머지는 시안 사진 주소를 바로 씁니다.
-const LOCAL_PHOTO = new Set(["ws-001", "ws-002", "ws-003", "ws-004", "ws-005", "ws-006", "cl-001", "cl-002", "ex-001"]);
+// 상품 사진은 모두 저장소 images/products/ 안의 파일입니다. 못 불러오면 색 블록 + 아이콘으로 대신합니다.
 function photo(p, cls) {
-  const first = LOCAL_PHOTO.has(p.id) ? p.image : p.imageRemote;
-  const second = LOCAL_PHOTO.has(p.id) ? p.imageRemote : "";
-  return `<img class="${cls}" src="${first}" alt="${esc(p.title)}" loading="lazy" data-remote="${second}" onerror="twImgFallback(this)">`;
+  return `<img class="${cls}" src="${p.image}" alt="${esc(p.title)}" loading="lazy" onerror="twImgFallback(this)">`;
 }
 function twImgFallback(img) {
-  const r = img.dataset.remote;
-  if (r && img.src !== r) { img.dataset.remote = ""; img.src = r; return; }
   img.outerHTML = '<div class="tw-img-fallback"><span class="icon">palette</span></div>';
 }
-// 사진 출처 (Openverse CC 라이선스)
+// 사진 안내 (AI 생성 이미지)
 function creditHTML(p) {
-  const labels = [];
-  if (LOCAL_PHOTO.has(p.id)) labels.push('대표 사진: 디자인 시안');
-  p.credits.forEach((c, i) => labels.push(`<a class="underline hover:text-primary" href="${c.url}" target="_blank" rel="noopener">사진 ${labels.length + 1} (CC ${c.license.toUpperCase()})</a>`));
-  return `<p class="text-label-sm font-label-sm text-outline flex flex-wrap gap-x-2 gap-y-1"><span class="icon text-[14px]">photo_camera</span>사진 출처: Openverse · ${labels.join(" · ")}</p>`;
+  return `<p class="text-label-sm font-label-sm text-outline flex flex-wrap gap-x-2 gap-y-1"><span class="icon text-[14px]">auto_awesome</span>상품 사진은 실제 공방 사진이 아닌 AI 생성 이미지입니다 (Google Stitch)</p>`;
 }
 function wishBtn(p, cls) {
   const on = isWished(p.id);
@@ -513,7 +505,7 @@ async function checkPw(u, pw) {   // 예전 SHA-256 형식이면 맞을 때 새 
   return false;
 }
 // 후기 사진 주소는 우리 사이트가 만든 data:image 또는 허용된 주소만 그림
-const safeSrc = u => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || "") || /^(images\/[\w.-]+|https:\/\/api\.openverse\.org\/[\w/.-]+)$/.test(u || "") ? u : "";
+const safeSrc = u => /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u || "") || /^images\/[\w/.-]+$/.test(u || "") ? u : "";
 const DEMO_USER = { name: "김서연", email: "demo@nugurang.kr", with: ["date", "friend"], interests: ["향수·캔들", "도자기"], demo: true };
 function seedDemo() {
   store.set(KEYS.user, DEMO_USER);

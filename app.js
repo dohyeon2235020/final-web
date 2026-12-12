@@ -175,7 +175,7 @@ function renderFooter() {
       </div>
       <div class="footer-bottom">
         <span>© 2026 누구랑 (Nugurang) · 웹사이트 기획 구축 과제용 예시 사이트</span>
-        <span>상품 사진: 처음 9개는 디자인 시안, 나머지는 <a href="https://openverse.org" target="_blank" rel="noopener" style="text-decoration:underline">Openverse</a> CC 라이선스 사진 (상품 상세에 출처 표시)</span>
+        <span>상품 사진: 이미지 제작 PRD로 만든 AI 생성 이미지 (Google Stitch) · 실제 업체 사진이 아닙니다</span>
         <span>제작 2235020_이도현</span>
       </div>
     </div>`;
@@ -190,12 +190,10 @@ function renderFooter() {
 
 /* ---------- 상품 카드 ---------- */
 function imageHTML(p) {
-  // images/ 사진 → (없으면) 시안 임시 사진 → (그것도 없으면) 색 블록 + 아이콘
-  return `<img src="${p.image}" alt="${esc(p.title)}" loading="lazy" data-remote="${p.imageRemote || ""}" onerror="imgFallback(this)">`;
+  // images/products/ 사진 → (못 불러오면) 색 블록 + 아이콘
+  return `<img src="${p.image}" alt="${esc(p.title)}" loading="lazy" onerror="imgFallback(this)">`;
 }
 function imgFallback(img) {
-  const remote = img.dataset.remote;
-  if (remote && img.src !== remote) { img.dataset.remote = ""; img.src = remote; return; }
   img.outerHTML = '<div class="img-fallback"><span class="icon">palette</span></div>';
 }
 
